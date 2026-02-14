@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposal</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#141e30,#243b55);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    overflow-x:hidden;
+    transition:1s ease;
+}
+
+.container{
+    background:white;
+    width:100%;
+    max-width:520px;
+    padding:35px;
+    border-radius:14px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+    text-align:center;
+    animation:fadeIn 1.5s ease;
+    position:relative;
+    z-index:2;
+}
+
+.message{
+    font-size:16px;
+    line-height:1.7;
+    margin-bottom:25px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin:7px 0;
+    border:none;
+    border-radius:8px;
+    font-size:14px;
+    cursor:pointer;
+    transition:0.3s ease;
+}
+
+.yes{
+    background:#111;
+    color:#fff;
+}
+
+.no-btn{
+    background:#eee;
+}
+
+button:hover{
+    transform:scale(1.04);
+}
+
+.sad{
+    background:linear-gradient(135deg,#000000,#434343);
+}
+
+.big-message{
+    margin-top:25px;
+    font-size:22px;
+    font-weight:600;
+    display:none;
+    animation:reveal 1.5s ease forwards;
+}
+
+@keyframes reveal{
+    from{opacity:0; transform:scale(0.5);}
+    to{opacity:1; transform:scale(1);}
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+#popup{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.7);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:3;
+}
+
+.popup-box{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    max-width:400px;
+    text-align:center;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+    z-index:1;
+}
+
+.floating{
+    position:fixed;
+    bottom:-50px;
+    font-size:12px;
+    background:#111;
+    color:#fff;
+    padding:6px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    animation:floatUp 7s linear infinite;
+    z-index:2;
+}
+
+@keyframes floatUp{
+    from{transform:translateY(0);}
+    to{transform:translateY(-110vh);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container" id="mainBox">
+<div class="message">
+Hello khushi, mein tumhara dost karan.
+Hum dono kitne ache dost hai.
+and i want to say tht ki i have feelings for you.
+and this is the best time for me to propose you.
+will u be my vallentine, khushi ?
+</div>
+
+<button class="yes" onclick="accepted()">YES</button>
+
+<button class="no-btn" onclick="rejected()">Sorry not interested</button>
+<button class="no-btn" onclick="rejected()">Please stay just friends</button>
+<button class="no-btn" onclick="rejected()">I need time</button>
+<button class="no-btn" onclick="rejected()">This is awkward</button>
+<button class="no-btn" onclick="rejected()">Let me think</button>
+
+<div class="big-message" id="finalMsg"></div>
+</div>
+
+<div id="popup">
+<div class="popup-box">
+<p id="popupText"></p>
+<button onclick="closePopup()">Close</button>
+</div>
+</div>
+
+<script>
+let sadMessages=[
+"Please yaar yes krdo na. Main har baat manunga.",
+"Main joru ka gulam ban jaunga. Please haan bol do.",
+"Ek chance de do. Main serious hoon.",
+"Rani ki tarah rakhunga. Please maan jao.",
+"Mana mat karo. Dil toot jayega."
+];
+
+function rejected(){
+document.body.classList.add("sad");
+document.getElementById("popup").style.display="flex";
+document.getElementById("popupText").innerText=
+sadMessages[Math.floor(Math.random()*sadMessages.length)];
+}
+
+function closePopup(){
+document.getElementById("popup").style.display="none";
+}
+
+function accepted(){
+document.getElementById("finalMsg").style.display="block";
+document.getElementById("finalMsg").innerText=
+"Are acha ladka dekha nahi ki propose kar diya tumne. Haan malum hai main handsome hoon. Thik hai uth jao ghutno se. I accept your proposal. I love YOU KHUSHI.";
+startFireworks();
+createFloating();
+}
+
+/* FIREWORKS */
+
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+function startFireworks(){
+setInterval(()=>{
+for(let i=0;i<80;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height/2,
+radius:2,
+dx:(Math.random()-0.5)*4,
+dy:(Math.random()-0.5)*4,
+life:100
+});
+}
+},600);
+
+animate();
+}
+
+function animate(){
+requestAnimationFrame(animate);
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach((p,index)=>{
+p.x+=p.dx;
+p.y+=p.dy;
+p.life--;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+ctx.fillStyle="white";
+ctx.fill();
+
+if(p.life<=0){
+particles.splice(index,1);
+}
+});
+}
+
+/* FLOATING ILY2 */
+
+function createFloating(){
+setInterval(()=>{
+let bubble=document.createElement("div");
+bubble.classList.add("floating");
+bubble.innerText="ILY2";
+bubble.style.left=Math.random()*100+"vw";
+bubble.onclick=function(){this.remove();};
+document.body.appendChild(bubble);
+setTimeout(()=>{bubble.remove();},7000);
+},900);
+}
+
+window.onresize=function(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+</script>
+
+</body>
+</html>
